@@ -1,5 +1,6 @@
-
-import { useState, type ReactNode } from "react";
+import { useState,useEffect, type ReactNode } from "react";
+import Login from "./Login";
+import { getAdminSummary, logoutAdmin, type AdminSummary } from "./services/api";
 import {
   LayoutDashboard,
   Users,
@@ -149,6 +150,27 @@ function App() {
   const [operationalOpen, setOperationalOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState<Boolean>(() => !!localStorage.getItem("admin_access_token"));
+  const [summary, setSummary] = useState<AdminSummary | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      setLoading(true);
+      getAdminSummary()
+        .then((data) => setSummary(data))
+        .catch((err) => {
+          console.error(err);
+          // Jika token kedaluwarsa, otomatis kembali ke login
+          setIsAuthenticated(false);
+        })
+        .finally(() => setLoading(false));
+    }
+  }, [isAuthenticated]);
+  // 4. Jika belum login, tampilkan layar Login
+  if (!isAuthenticated) {
+    return <Login onLoginSuccess={() => setIsAuthenticated(true)} />;
+  }
 
   const navigate = (label: string) => {
     setActiveMenu(label);
@@ -320,7 +342,12 @@ function App() {
 
             <div className="topbar-divider" />
 
-            <button className="profile-button">
+            <button className="profile-button"
+            title="Klik untuk keluar (Logout)"
+            onClick={() => {
+              logoutAdmin();
+              setIsAuthenticated(false)
+            }}>
               <div className="avatar">A</div>
 
               <div className="profile-copy">

@@ -387,7 +387,7 @@ function App() {
               <section className="stats-grid">
                 <StatCard
                   label="Total Pengguna"
-                  value="1.248"
+                  value={summary ? summary.users.total_all.toLocaleString('id-ID') : "..."}
                   detail="Pemilik dan penyewa"
                   icon={<Users size={20} />}
                   change="+12,8%"
@@ -396,7 +396,7 @@ function App() {
 
                 <StatCard
                   label="Total Pemilik"
-                  value="186"
+                  value={summary ? summary.users.total_owners.toLocaleString('id-ID') : "..."}
                   detail="Akun pemilik toko"
                   icon={<Store size={20} />}
                   change="+8,2%"
@@ -405,7 +405,7 @@ function App() {
 
                 <StatCard
                   label="Produk Aktif"
-                  value="524"
+                  value={summary ? summary.catalog.total_active_products.toLocaleString('id-ID') : "..."}
                   detail="Produk persewaan"
                   icon={<Package size={20} />}
                   change="+6,4%"
@@ -414,7 +414,7 @@ function App() {
 
                 <StatCard
                   label="Total Penyewaan"
-                  value="328"
+                  value={summary ? Object.values(summary.rentals_by_status).reduce((a, b) => a + b, 0).toLocaleString('id-ID') : "..."}
                   detail="Seluruh status transaksi"
                   icon={<ClipboardList size={20} />}
                   change="+15,3%"
@@ -545,10 +545,12 @@ function App() {
                     </div>
                   </div>
 
-                  <div className="finance-value">Rp28.450.000</div>
+                  <div className="finance-value">
+                    {summary ? `Rp${Number(summary.financials.total_revenue).toLocaleString('id-ID')}` : "Rp0"}
+                  </div>
 
                   <span className="finance-caption">
-                    Total nominal pembayaran (ilustrasi)
+                    Total nominal pembayaran berhasil
                   </span>
 
                   <div className="finance-divider" />
@@ -559,11 +561,11 @@ function App() {
                     </div>
 
                     <div>
-                      <strong>246</strong>
+                      <strong>{summary?.financials.paid_transactions_count ?? 0}</strong>
                       <span>Transaksi telah dibayar</span>
                     </div>
                   </div>
-
+                  
                   <div className="finance-stat">
                     <div className="finance-stat-icon">
                       <CheckCircle2 size={17} />
